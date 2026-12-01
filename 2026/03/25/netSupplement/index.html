@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>网络编程（八）补充 | QinmoM's Blog</title><meta name="author" content="qinmoM"><meta name="copyright" content="qinmoM"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="netstat监控TCP&#x2F;IP的工具，显示各种网络信息。 示例1234567891011121314151617181920&#x2F;&#x2F; 列出所有套接字的PID和名称netstat -anp&#x2F;&#x2F; 列出tcp套接字netstat -antp&#x2F;&#x2F; 列出udp套接字netstat -anup&#x2F;&#x2F; 列出监听套接字netstat -lnp&#x2F;&#x2F; 列出监听tcp的套接字netstat -ltnp&#x2F;&#x2F; 列出监听">
+<meta property="og:type" content="article">
+<meta property="og:title" content="网络编程（八）补充">
+<meta property="og:url" content="https://qinmom.github.io/blog/2026/03/25/netSupplement/index.html">
+<meta property="og:site_name" content="QinmoM&#39;s Blog">
+<meta property="og:description" content="netstat监控TCP&#x2F;IP的工具，显示各种网络信息。 示例1234567891011121314151617181920&#x2F;&#x2F; 列出所有套接字的PID和名称netstat -anp&#x2F;&#x2F; 列出tcp套接字netstat -antp&#x2F;&#x2F; 列出udp套接字netstat -anup&#x2F;&#x2F; 列出监听套接字netstat -lnp&#x2F;&#x2F; 列出监听tcp的套接字netstat -ltnp&#x2F;&#x2F; 列出监听">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://qinmom.github.io/blog/img/047.jpg">
+<meta property="article:published_time" content="2026-03-25T12:21:08.000Z">
+<meta property="article:modified_time" content="2026-12-01T08:12:38.909Z">
+<meta property="article:author" content="qinmoM">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="网络">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://qinmom.github.io/blog/img/047.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "网络编程（八）补充",
+  "url": "https://qinmom.github.io/blog/2026/03/25/netSupplement/",
+  "image": "https://qinmom.github.io/blog/img/047.jpg",
+  "datePublished": "2026-03-25T12:21:08.000Z",
+  "dateModified": "2026-12-01T08:12:38.909Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "qinmoM",
+      "url": "https://qinmom.github.io/blog"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/blog/img/favicon.png"><link rel="canonical" href="https://qinmom.github.io/blog/2026/03/25/netSupplement/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/blog/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/blog/',
+  algolia: undefined,
+  localSearch: {"path":"/blog/search.json","preload":true,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":300,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '网络编程（八）补充',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/blog/css/custom.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/blog/img/background.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/blog/img/IMG_20250630_143236.png" onerror="this.onerror=null;this.src='/blog/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/blog/archives/"><div class="headline">文章</div><div class="length-num">50</div></a><a href="/blog/tags/"><div class="headline">标签</div><div class="length-num">41</div></a><a href="/blog/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/blog/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/blog/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/blog/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/blog/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/blog/link/"><i class="fa-fw fas fa-link"></i><span> 链接</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/blog/img/047.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/blog/"><span class="site-name">QinmoM's Blog</span></a><a class="nav-page-title" href="/blog/"><span class="site-name">网络编程（八）补充</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/blog/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/blog/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/blog/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/blog/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/blog/link/"><i class="fa-fw fas fa-link"></i><span> 链接</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">网络编程（八）补充</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-03-25T12:21:08.000Z" title="发表于 2026-03-25 20:21:08">2026-03-25</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-01T08:12:38.909Z" title="更新于 2026-12-01 16:12:38">2026-12-01</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/blog/categories/%E7%BD%91%E7%BB%9C/">网络</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1505</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>7 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="netstat"><a href="#netstat" class="headerlink" title="netstat"></a>netstat</h1><p>监控TCP&#x2F;IP的工具，显示各种网络信息。</p>
+<h2 id="示例"><a href="#示例" class="headerlink" title="示例"></a>示例</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 列出所有套接字的PID和名称</span></span><br><span class="line">netstat -anp</span><br><span class="line"><span class="comment">// 列出tcp套接字</span></span><br><span class="line">netstat -antp</span><br><span class="line"><span class="comment">// 列出udp套接字</span></span><br><span class="line">netstat -anup</span><br><span class="line"><span class="comment">// 列出监听套接字</span></span><br><span class="line">netstat -lnp</span><br><span class="line"><span class="comment">// 列出监听tcp的套接字</span></span><br><span class="line">netstat -ltnp</span><br><span class="line"><span class="comment">// 列出监听udp的套接字</span></span><br><span class="line">netstat -lunp</span><br><span class="line"><span class="comment">// 列出监听UNIX套接字</span></span><br><span class="line">netstat -lxnp</span><br><span class="line"><span class="comment">// 持续输出netstat</span></span><br><span class="line">netstat -lxnp</span><br><span class="line"><span class="comment">// 列出所有端口的统计信息</span></span><br><span class="line">netstat -s</span><br><span class="line"><span class="comment">// 网络接口列表</span></span><br><span class="line">netstat -i</span><br></pre></td></tr></table></figure>
+
+<h1 id="netcat"><a href="#netcat" class="headerlink" title="netcat"></a>netcat</h1><ul>
+<li>linux下为 <code>nc</code> 命令。</li>
+<li>windows下可自行下载，一般为 <code>ncat</code> 命令。</li>
+</ul>
+<h2 id="参数"><a href="#参数" class="headerlink" title="参数"></a>参数</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">-g &lt;网关&gt; 设置路由跃程通信网关，最大为8个</span><br><span class="line">-G &lt;指向器数目&gt; 设置来源路由指向器，数值必须为4的倍数</span><br><span class="line">-h 帮助手册</span><br><span class="line">-i &lt;延迟秒数&gt; 设置时间间隔，以便传送信息及扫描端口</span><br><span class="line">-l 监听模式</span><br><span class="line">-n 直接使用ip地址，不通过域名服务器</span><br><span class="line">-o &lt;输出文件&gt; 指定文件名，把往来的数据以16进制字码倾倒成该文件保存</span><br><span class="line">-p &lt;端口&gt; 设置本地主机的端口</span><br><span class="line">-r 乱数指定本地与远程主机的通信端口</span><br><span class="line">-s &lt;来源位址&gt; 设置本地主机送出数据包的ip地址</span><br><span class="line">-u UDP传输协议</span><br><span class="line">-v 显示指令过程，可用作端口扫描</span><br><span class="line">-w &lt;超时秒数&gt; 设置等待连线的时间</span><br><span class="line">-z 使用0输入输出模式，只在描述通信端口时使用</span><br></pre></td></tr></table></figure>
+
+<h2 id="示例-1"><a href="#示例-1" class="headerlink" title="示例"></a>示例</h2><h3 id="扫描端口"><a href="#扫描端口" class="headerlink" title="扫描端口"></a>扫描端口</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 扫描 xxx.xxx.xxx.xxx 的 ip 的 a 端口到 b 端口，扫描的间隔时2秒</span></span><br><span class="line">nc -v -w <span class="number">2</span> xxx.xxx.xxx.xxx a-b</span><br></pre></td></tr></table></figure>
+
+<h3 id="客户端和服务器的创建"><a href="#客户端和服务器的创建" class="headerlink" title="客户端和服务器的创建"></a>客户端和服务器的创建</h3><ul>
+<li>netcat 为单连接，服务器只支持连接一个客户端。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// tcp客户端，连接 xxx.xxx.xxx.xxx 的 8000 端口</span></span><br><span class="line">nc xxx.xxx.xxx.xxx <span class="number">8000</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// tcp服务端，创建 8000 端口</span></span><br><span class="line">nc -l <span class="number">8000</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// udp客户端，连接 xxx.xxx.xxx.xxx 的 8000 端口</span></span><br><span class="line">nc -u xxx.xxx.xxx.xxx <span class="number">8000</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// udp服务端，监听 8000 端口</span></span><br><span class="line">nc -lu <span class="number">8000</span></span><br></pre></td></tr></table></figure>
+
+<h1 id="包裹函数"><a href="#包裹函数" class="headerlink" title="包裹函数"></a>包裹函数</h1><ul>
+<li>将常用内容包装。</li>
+</ul>
+<h2 id="示例-出错即关闭"><a href="#示例-出错即关闭" class="headerlink" title="示例 - 出错即关闭"></a>示例 - 出错即关闭</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * @mainpage EOE Wrapper</span></span><br><span class="line"><span class="comment"> * @brief Exit on Error</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">pragma</span> once</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/socket.h&gt;</span> <span class="comment">// socket, listen, accept, bind, connect</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;arpa/inet.h&gt;</span> <span class="comment">// htons</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdlib.h&gt;</span> <span class="comment">// exit</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span> <span class="comment">// perror</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;unistd.h&gt;</span> <span class="comment">// close</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;strings.h&gt;</span> <span class="comment">// bzero</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;errno.h&gt;</span> <span class="comment">// errno</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">        perror and exit</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="type">void</span> <span class="title function_">PerrExit</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *s)</span></span><br><span class="line">&#123;</span><br><span class="line">    perror(s);</span><br><span class="line">    <span class="built_in">exit</span>(<span class="number">-1</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">        transform</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="type">void</span> <span class="title function_">Inet_pton</span><span class="params">(<span class="type">int</span> af, <span class="type">const</span> <span class="type">char</span> *src, <span class="type">void</span> *dst)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">if</span> (inet_pton(af, src, dst) &lt; <span class="number">1</span>)</span><br><span class="line">        PerrExit(<span class="string">&quot;Inet_pton&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">const</span> <span class="type">char</span> *<span class="title function_">Inet_ntop</span><span class="params">(<span class="type">int</span> af, <span class="type">const</span> <span class="type">void</span> *src, <span class="type">char</span> *dst, <span class="type">socklen_t</span> size)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">const</span> <span class="type">char</span> *n = inet_ntop(af, src, dst, size);</span><br><span class="line">    <span class="keyword">if</span> (!n)</span><br><span class="line">        PerrExit(<span class="string">&quot;Inet_ntop&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> dst;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">Sockaddr</span><span class="params">(<span class="type">int</span> af, <span class="type">int</span> port, <span class="type">const</span> <span class="type">char</span> *src, <span class="keyword">struct</span> sockaddr *addr, <span class="type">size_t</span> len)</span></span><br><span class="line">&#123;</span><br><span class="line">    bzero(addr, len);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (AF_INET == af)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="class"><span class="keyword">struct</span> <span class="title">sockaddr_in</span> *<span class="title">addr4</span> =</span> (<span class="keyword">struct</span> sockaddr_in *)addr;</span><br><span class="line"></span><br><span class="line">        addr4-&gt;sin_family = AF_INET;</span><br><span class="line">        addr4-&gt;sin_port = htons(port);</span><br><span class="line">        Inet_pton(AF_INET, src, &amp;addr4-&gt;sin_addr.s_addr);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (AF_INET6 == af)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">struct</span> sockaddr_in6 *addr6 = (<span class="keyword">struct</span> sockaddr_in6 *)addr;</span><br><span class="line"></span><br><span class="line">        addr6-&gt;sin6_family = AF_INET6;</span><br><span class="line">        addr6-&gt;sin6_port = htons(port);</span><br><span class="line">        Inet_pton(AF_INET6, src, &amp;addr6-&gt;sin6_addr);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">    &#123;</span><br><span class="line">        PerrExit(<span class="string">&quot;Invalid type of &#x27;af&#x27; in Sockaddr&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">        socket-releated</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">Socket</span><span class="params">(<span class="type">int</span> domain, <span class="type">int</span> type, <span class="type">int</span> protocol)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> fd = socket(domain, type, protocol);</span><br><span class="line">    <span class="keyword">if</span> (<span class="number">-1</span> == fd)</span><br><span class="line">        PerrExit(<span class="string">&quot;Socket&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> fd;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">Close</span><span class="params">(<span class="type">int</span> fd)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">if</span> (close(fd) == <span class="number">-1</span>)</span><br><span class="line">        PerrExit(<span class="string">&quot;Close&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">PortReuse</span><span class="params">(<span class="type">int</span> fd)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> opt = <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">if</span> (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &amp;opt, <span class="keyword">sizeof</span>(opt)) == <span class="number">-1</span>)</span><br><span class="line">        PerrExit(<span class="string">&quot;PortReuse&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">Bind</span><span class="params">(<span class="type">int</span> fd, <span class="type">const</span> <span class="keyword">struct</span> sockaddr *sa, <span class="type">socklen_t</span> len)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">if</span> (bind(fd, sa, len) == <span class="number">-1</span>)</span><br><span class="line">        PerrExit(<span class="string">&quot;Bind&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">BindFast</span><span class="params">(<span class="type">int</span> fd, <span class="type">int</span> af, <span class="type">int</span> port, <span class="type">const</span> <span class="type">char</span> *src)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">sockaddr_storage</span> <span class="title">add</span>;</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">sockaddr</span> *<span class="title">addr</span> =</span> (<span class="keyword">struct</span> sockaddr *)&amp;add;</span><br><span class="line"></span><br><span class="line">    Sockaddr(af, port, src, addr, <span class="keyword">sizeof</span>(add));</span><br><span class="line"></span><br><span class="line">    Bind(fd, addr, <span class="keyword">sizeof</span>(add));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">Connect</span><span class="params">(<span class="type">int</span> fd, <span class="type">const</span> <span class="keyword">struct</span> sockaddr *sa, <span class="type">socklen_t</span> len)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">if</span> (connect(fd, sa, len) == <span class="number">-1</span>)</span><br><span class="line">        PerrExit(<span class="string">&quot;Connect&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">Listen</span><span class="params">(<span class="type">int</span> fd, <span class="type">int</span> backlog)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">if</span> (listen(fd, backlog) == <span class="number">-1</span>)</span><br><span class="line">        PerrExit(<span class="string">&quot;Listen&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">Accept</span><span class="params">(<span class="type">int</span> fd, <span class="keyword">struct</span> sockaddr *sa, <span class="type">socklen_t</span> *len)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">while</span> (<span class="number">1</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> connfd = accept(fd, sa, len);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (connfd &gt;= <span class="number">0</span>)</span><br><span class="line">            <span class="keyword">return</span> connfd;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (ECONNABORTED != errno &amp;&amp; EINTR != errno)</span><br><span class="line">            PerrExit(<span class="string">&quot;Accept&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">Recv</span><span class="params">(<span class="type">int</span> fd, <span class="type">void</span> *ptr, <span class="type">size_t</span> len)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">while</span> (<span class="number">1</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">int</span> l = recv(fd, ptr, len, <span class="number">0</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (l &gt;= <span class="number">0</span>)</span><br><span class="line">            <span class="keyword">return</span> l;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (EINTR != errno)</span><br><span class="line">            PerrExit(<span class="string">&quot;Recv&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">Send</span><span class="params">(<span class="type">int</span> fd, <span class="type">void</span> *ptr, <span class="type">size_t</span> len)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">while</span> (<span class="number">1</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="type">ssize_t</span> l = send(fd, ptr, len, <span class="number">0</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (l &gt;= <span class="number">0</span>)</span><br><span class="line">            <span class="keyword">return</span> l;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (EINTR != errno)</span><br><span class="line">            PerrExit(<span class="string">&quot;Send&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h1 id="滑动窗口"><a href="#滑动窗口" class="headerlink" title="滑动窗口"></a>滑动窗口</h1><ul>
+<li>TCP的窗口机制有两种，一种是固定窗口，一种是滑动窗口。</li>
+</ul>
+<h2 id="窗口"><a href="#窗口" class="headerlink" title="窗口"></a>窗口</h2><ul>
+<li>发送方和接收方始终保持一个数据窗口，即缓冲区。</li>
+</ul>
+<h3 id="固定窗口"><a href="#固定窗口" class="headerlink" title="固定窗口"></a>固定窗口</h3><ul>
+<li>即正常的TCP通信流程，发送固定块后，回应包只要计算下一个要发送的序列号即可。</li>
+</ul>
+<h3 id="滑动窗口-1"><a href="#滑动窗口-1" class="headerlink" title="滑动窗口"></a>滑动窗口</h3><ul>
+<li>发送窗口：发送方维护的许可范围，只有此窗口内的数据包，才允许被发送到网络中。</li>
+<li>接收窗口：接收方维护的许可范围，只有此窗口内的数据包，接收方才会缓存，超出时则丢弃。</li>
+<li>流量控制：由接收方动态控制窗口大小，会告诉发送方停止发送。</li>
+</ul>
+<h4 id="示例-2"><a href="#示例-2" class="headerlink" title="示例"></a>示例</h4><ol>
+<li>接收方 向 发送方 发送确认报文段时，假设：确认号为 31，窗口字段值为20。</li>
+<li>此时发送方调整滑动窗口为从 31 开始往后数 n 个字节（假设为11），将此11个字节全部发送，发送端记录发送到的位置。</li>
+<li>假设 接收端 接收了32开始的报文，但是没有接收到31的，说明可能丢包，重新发送31确认号；<br> 假设 接收端 接收了31开始的报文，就将滑动窗口移动到42号的位置，并发送42确认号。</li>
+<li>假设 发送端 接收42确认号的回应，就将窗口移动到42号开始的位置。并发送全部数据（假设），此时窗口内所有数据已经发送完成，在接收到回应之前，不会再发送。但如果迟迟收不到，则会触发超时重传。</li>
+<li>接收方 注意不要过分推迟发送确认，防止触发对方的超时重传。</li>
+</ol>
+<h1 id="心跳包"><a href="#心跳包" class="headerlink" title="心跳包"></a>心跳包</h1><ul>
+<li>每隔一段时间发送 心跳数据 ，检查对方是否连接。</li>
+<li>应用层数据。</li>
+</ul>
+<h2 id="c库实现"><a href="#c库实现" class="headerlink" title="c库实现"></a>c库实现</h2><ul>
+<li>对应的套接字为全局设置。</li>
+<li>时间间隔为2小时。由于不可设置此时间，推荐自己实现心跳包。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/socket.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> opt = <span class="number">1</span>;</span><br><span class="line">setsockopt(fd, SOCK_SOCKET, SO_KEEPALIVE, &amp;opt, <span class="keyword">sizeof</span>(opt));</span><br></pre></td></tr></table></figure>
+
+<h2 id="自实现"><a href="#自实现" class="headerlink" title="自实现"></a>自实现</h2><ul>
+<li>定时发送心跳数据给对方。</li>
+<li>正常数据通信可以表明连接状态，故而可以在每次数据通信后，更新记录的时间。</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://qinmom.github.io/blog">qinmoM</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://qinmom.github.io/blog/2026/03/25/netSupplement/">https://qinmom.github.io/blog/2026/03/25/netSupplement/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://qinmom.github.io/blog" target="_blank">QinmoM's Blog</a>！</span></div><div class="post-copyright__cover"><span class="post-copyright-meta"><i class="fas fa-image fa-fw"></i>封面链接：</span><span class="post-copyright-info"><a href="https://www.pixiv.net/artworks/123903674" target="_blank" rel="noopener noreferrer">点击跳转</a></span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/blog/tags/Linux/">Linux</a><a class="post-meta__tags" href="/blog/tags/%E7%BD%91%E7%BB%9C/">网络</a></div><div class="post-share"><div class="social-share" data-image="/blog/img/047.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/blog/2026/03/03/netApplicationLayerProtocols/" title="网络编程（五）应用层协议"><img class="cover" src="/blog/img/043.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-03</div><div class="info-item-2">网络编程（五）应用层协议</div></div><div class="info-2"><div class="info-item-1"> B站：嵌入式-  tftp 简单文件传输协议 基于udp协议实现；不进行用户有效性认证。  传输模式 octet，二进制 netascll，文本模式  通信原理 读写请求：2 byte 操作码(1读&#x2F;2写) + n byte 文件名 + 1 byte ‘\0’ + n byte 模式(二进制&#x2F;文本) + 1 byte ‘\0’ + n byte 选项1 + 1 byte ‘\0’ + n byte 值1 + 1 byte ‘\0’ + … + n byte 选项n + 1 byte ‘\0’ + n byte 值n + 1 byte ‘\0’ 数据包：2 byte 操作码(3) + 2 byte 块编号 + &lt;&#x3D;512 byte 数据 ACK包：2 byte 操作码(4) + 2 byte 块编号 错误：2 byte 操作码(5) + 2 byte 差错码 + n byte 差错信息 + 1 byte ‘\0’ OACK：2 byte 操作码(6) + n byte 选项1 + 1 byte ‘\0’ + n byte 值1 + 1 byte...</div></div></div></a><a class="pagination-related" href="/blog/2026/01/26/netMacAndIp/" title="网络编程（二）mac地址与ip地址"><img class="cover" src="/blog/img/040.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-01-26</div><div class="info-item-2">网络编程（二）mac地址与ip地址</div></div><div class="info-2"><div class="info-item-1"> b站：满目星河x   传输信息时，信息先通过ip地址地位网络目标，再通过mac地址定义局域网下的主机，再由不同端口传输给不同应用。  mac地址 表示网卡的id，理论全球唯一。 一般用来表示主机的id，物理地址，不会变动。 由12位16进制构成，共48bit。  ip地址 标识主机的id，此id为虚拟id，会改变。 子网掩码用于标识主机和子网，必须前面全是1，后面全是0。  ipv4 32位bit构成（4字节）。 因其位数限制，通常作为局域网ip。 一个ip分为子网id和主机id，并且需要配合 子网掩码netmask 看，其中网段地址为 子网id 后续全0，广播地址为 子网id 后续全1：示例：  ip：              10.    1.    1.    2  子网掩码：  255.255.255.    0其中连续1覆盖的位为子网id：10.1.1连续的0覆盖的为主机id：2网段地址：10.1.1.0广播地址：10.1.1.255注： 由于 0 和 255 已经是 网段  和 广播地址 ，所以 主机id 不能为 0 或 255。 此 id 也可写为 10.1.1...</div></div></div></a><a class="pagination-related" href="/blog/2026/03/19/netLibpcapAndLibnet/" title="网络编程（八）libpcap和libnet"><img class="cover" src="/blog/img/046.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-19</div><div class="info-item-2">网络编程（八）libpcap和libnet</div></div><div class="info-2"><div class="info-item-1">与原始套接字相比 原始套接字可以发送任意数据包。 原始套接字需要手动组包、协议头、校验和等。  libcap linux安装：sudo apt install libpcap-dev编译时加：-lpcap   网络数据捕获开发包。 平台独立，功能强大。 是一套高层编程的接口集合，非常广泛，几乎设计到数据包捕获的功能都用它（wireshark）。 开发语言为c，但有其他语言的开发包，如python的pycap。  主要作用 捕获数据。 过滤数据。 分析数据包。 存储数据包。  基本步骤 打开网络设备 设置过滤规则 捕获数据 关闭网络设备  与recvfrom的区别 recvfrom 接收全部网卡，易于移植。 libcap 区分不同网卡，易于区分。  相关函数获得设备名（旧版） 查找一个可用的网络设备名。  12345678910#include &lt;pcap/pcap.h&gt;char *pcap_lookupdev(char *errbuf);/*参数：    errbuf : 存放错误信息返回值：    成功 : 设备指针名    失败 : NULL*/  查看网络信息 ...</div></div></div></a><a class="pagination-related" href="/blog/2026/03/08/netTcpConcurrentServer/" title="网络编程（六）简易TCP并发服务器"><img class="cover" src="/blog/img/044.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-08</div><div class="info-item-2">网络编程（六）简易TCP并发服务器</div></div><div class="info-2"><div class="info-item-1"> B站：嵌入式-  概念echo 客户端给服务器发什么，服务器就给客户端发什么。  http 客户端向服务器发送请求（单个html文件），服务器分离出一个线程，读取html文件，成功就发送200报文，失败发送404报文，给客户端发送后直接关闭线程。  端口复用 允许让多个程序绑定一个端口。  1234567#include &lt;sys/socket.h&gt;// 原型int setsockopt(int sockfd, int level, int optname, const void optval[.optlen], socklen_t optlen);// 使用int opt = 1;setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, &amp;opt, sizeof(opt));  echo服务器多进程步骤 主进程创建 监听套接字 ，并绑定自己。 主进程 accept 之后 fork 一个子进程。 主进程 客户端套接字 关闭；子进程 监听套接字 关闭。  优化 四次挥手时，如果服务器在第三次挥手之前就强制退出，则不会给客户端发送...</div></div></div></a><a class="pagination-related" href="/blog/2026/03/12/netRawSocket/" title="网络编程（七）原始套接字"><img class="cover" src="/blog/img/045.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-12</div><div class="info-item-2">网络编程（七）原始套接字</div></div><div class="info-2"><div class="info-item-1">数据包 链路层会记录报文的类型：ARP : 0x0806IP : 0x0800RARP : 0x0835 ^74fb7e IP存放报文类型：ICMP : 1TCP : 6UDP : 17IGMP : 2 ^323ca4  UDP封包格式 16位原端口号 16位目标端口号 16位数据长度 16位校验和 数据  IP封包格式 4位版本号 4位首部长度，记录有多少个 4字节（装字节数会放不下） 8位服务类型 16位总长度 16位 + 3位标识 13位片偏移 8位生存时间 8位协议类型（[[#^323ca4]]） 16位头部校验和 32位原IP地址 32位目的IP地址 32位选项 数据  以太网头部 lan中： 6字节目的mac 6字节原mac 2字节类型（[[#^74fb7e]]） 46~1500 字节数据 &#x2F; 28位 ARP 或 RARP 4字节CRC    TCP头部     [{"url":"/blog/img/img006.png","alt":"img","title":""}]     ICMP头部 8位类型 + 8位代码（0 + 0：回显应答，8 + 0：回显请...</div></div></div></a><a class="pagination-related" href="/blog/2026/02/11/netSocket/" title="网络编程（三）Socket套接字"><img class="cover" src="/blog/img/041.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-02-11</div><div class="info-item-2">网络编程（三）Socket套接字</div></div><div class="info-2"><div class="info-item-1"> b站：满目星河x  概念 同主机下，通信方式较多：虚拟存储映射、管道、信号、消息队列… 不同主机下，通信方式为socket。 与其名称相同，socket需要两台主机成对出现，各自带有一个读和写的缓冲区。 需要进行主机序和网络序的转换（大小端的转换）。  网络设计模式browser&#x2F;server浏览器与服务器 计算需要上传到服务器。 性能较差。 协议依赖http。 客户端安全。 开发周期短。  cilent&#x2F;server 客户端与服务器 分为面向连接（TCP）和面向无连接（UDP）。 大部分计算可以在本地完成。 性能较好。 协议灵活。 客户端容易篡改程序。 开发周期长。  字节序 数据在内存中的存储顺序。 只有大于等于两个字节的数据需要转换。  大端 也称为网络字节序。 高位放在低地址处，如0x123456，12是高位在低地址处，56是低位在高地址处。  小端 高位放在高地址处，如0x123456，12是高位在高地址处，56是低位在低地址处。 更符合计算机的处理逻辑，简化计算。  网络通信结构体应用层需解决的三大问题 协议 ip 端口  ipv4套接字结构体1...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/blog/img/IMG_20250630_143236.png" onerror="this.onerror=null;this.src='/blog/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">qinmoM</div><div class="author-info-description">数据结构/C++/Linux/net/other</div><div class="site-data"><a href="/blog/archives/"><div class="headline">文章</div><div class="length-num">50</div></a><a href="/blog/tags/"><div class="headline">标签</div><div class="length-num">41</div></a><a href="/blog/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/qinmoM"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到我的技术博客！<br>目前专注于 c++ / Linux / 网络 / 项目实践<br>email - qinmo666@outlook.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#netstat"><span class="toc-number">1.</span> <span class="toc-text">netstat</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B"><span class="toc-number">1.1.</span> <span class="toc-text">示例</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#netcat"><span class="toc-number">2.</span> <span class="toc-text">netcat</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E6%95%B0"><span class="toc-number">2.1.</span> <span class="toc-text">参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-1"><span class="toc-number">2.2.</span> <span class="toc-text">示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%AB%E6%8F%8F%E7%AB%AF%E5%8F%A3"><span class="toc-number">2.2.1.</span> <span class="toc-text">扫描端口</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%9A%84%E5%88%9B%E5%BB%BA"><span class="toc-number">2.2.2.</span> <span class="toc-text">客户端和服务器的创建</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8C%85%E8%A3%B9%E5%87%BD%E6%95%B0"><span class="toc-number">3.</span> <span class="toc-text">包裹函数</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-%E5%87%BA%E9%94%99%E5%8D%B3%E5%85%B3%E9%97%AD"><span class="toc-number">3.1.</span> <span class="toc-text">示例 - 出错即关闭</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3"><span class="toc-number">4.</span> <span class="toc-text">滑动窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AA%97%E5%8F%A3"><span class="toc-number">4.1.</span> <span class="toc-text">窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BA%E5%AE%9A%E7%AA%97%E5%8F%A3"><span class="toc-number">4.1.1.</span> <span class="toc-text">固定窗口</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3-1"><span class="toc-number">4.1.2.</span> <span class="toc-text">滑动窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-2"><span class="toc-number">4.1.2.1.</span> <span class="toc-text">示例</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BF%83%E8%B7%B3%E5%8C%85"><span class="toc-number">5.</span> <span class="toc-text">心跳包</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#c%E5%BA%93%E5%AE%9E%E7%8E%B0"><span class="toc-number">5.1.</span> <span class="toc-text">c库实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%AE%9E%E7%8E%B0"><span class="toc-number">5.2.</span> <span class="toc-text">自实现</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/25/netSupplement/" title="网络编程（八）补充"><img src="/blog/img/047.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（八）补充"/></a><div class="content"><a class="title" href="/blog/2026/03/25/netSupplement/" title="网络编程（八）补充">网络编程（八）补充</a><time datetime="2026-12-01T08:12:38.909Z" title="更新于 2026-12-01 16:12:38">2026-12-01</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/19/netLibpcapAndLibnet/" title="网络编程（八）libpcap和libnet"><img src="/blog/img/046.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（八）libpcap和libnet"/></a><div class="content"><a class="title" href="/blog/2026/03/19/netLibpcapAndLibnet/" title="网络编程（八）libpcap和libnet">网络编程（八）libpcap和libnet</a><time datetime="2026-12-01T08:06:31.012Z" title="更新于 2026-12-01 16:06:31">2026-12-01</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/12/netRawSocket/" title="网络编程（七）原始套接字"><img src="/blog/img/045.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（七）原始套接字"/></a><div class="content"><a class="title" href="/blog/2026/03/12/netRawSocket/" title="网络编程（七）原始套接字">网络编程（七）原始套接字</a><time datetime="2026-11-28T15:57:25.219Z" title="更新于 2026-11-28 23:57:25">2026-11-28</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/08/netTcpConcurrentServer/" title="网络编程（六）简易TCP并发服务器"><img src="/blog/img/044.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（六）简易TCP并发服务器"/></a><div class="content"><a class="title" href="/blog/2026/03/08/netTcpConcurrentServer/" title="网络编程（六）简易TCP并发服务器">网络编程（六）简易TCP并发服务器</a><time datetime="2026-11-28T15:38:43.465Z" title="更新于 2026-11-28 23:38:43">2026-11-28</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/03/netApplicationLayerProtocols/" title="网络编程（五）应用层协议"><img src="/blog/img/043.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（五）应用层协议"/></a><div class="content"><a class="title" href="/blog/2026/03/03/netApplicationLayerProtocols/" title="网络编程（五）应用层协议">网络编程（五）应用层协议</a><time datetime="2026-11-23T08:57:55.344Z" title="更新于 2026-11-23 16:57:55">2026-11-23</time></div></div></div></div></div></div></main><footer id="footer" style="background: transparent;"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By qinmoM</span></div><div class="footer_custom_text"><span>本网站所有功能仅用于个人技术学习与交流，非商业用途；<br>素材、源码仅供参考，若涉及侵权请联系作者删除</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/blog/js/utils.js?v=5.7.2"></script><script src="/blog/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem',
+            'ui/lazy'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          lazyMargin: '200px',
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  if (window.pjax) loadMathjax()
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMathjax)
+  else loadMathjax()
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/blog/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>
