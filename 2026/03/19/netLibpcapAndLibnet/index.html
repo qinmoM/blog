@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>网络编程（八）libpcap和libnet | QinmoM's Blog</title><meta name="author" content="qinmoM"><meta name="copyright" content="qinmoM"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="与原始套接字相比 原始套接字可以发送任意数据包。 原始套接字需要手动组包、协议头、校验和等。  libcap linux安装：sudo apt install libpcap-dev编译时加：-lpcap   网络数据捕获开发包。 平台独立，功能强大。 是一套高层编程的接口集合，非常广泛，几乎设计到数据包捕获的功能都用它（wireshark）。 开发语言为c，但有其他语言的开发包，如python的">
+<meta property="og:type" content="article">
+<meta property="og:title" content="网络编程（八）libpcap和libnet">
+<meta property="og:url" content="https://qinmom.github.io/blog/2026/03/19/netLibpcapAndLibnet/index.html">
+<meta property="og:site_name" content="QinmoM&#39;s Blog">
+<meta property="og:description" content="与原始套接字相比 原始套接字可以发送任意数据包。 原始套接字需要手动组包、协议头、校验和等。  libcap linux安装：sudo apt install libpcap-dev编译时加：-lpcap   网络数据捕获开发包。 平台独立，功能强大。 是一套高层编程的接口集合，非常广泛，几乎设计到数据包捕获的功能都用它（wireshark）。 开发语言为c，但有其他语言的开发包，如python的">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://qinmom.github.io/blog/img/046.jpg">
+<meta property="article:published_time" content="2026-03-19T12:21:08.000Z">
+<meta property="article:modified_time" content="2026-12-01T08:06:31.012Z">
+<meta property="article:author" content="qinmoM">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="网络">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://qinmom.github.io/blog/img/046.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "网络编程（八）libpcap和libnet",
+  "url": "https://qinmom.github.io/blog/2026/03/19/netLibpcapAndLibnet/",
+  "image": "https://qinmom.github.io/blog/img/046.jpg",
+  "datePublished": "2026-03-19T12:21:08.000Z",
+  "dateModified": "2026-12-01T08:06:31.012Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "qinmoM",
+      "url": "https://qinmom.github.io/blog"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/blog/img/favicon.png"><link rel="canonical" href="https://qinmom.github.io/blog/2026/03/19/netLibpcapAndLibnet/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/blog/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/blog/',
+  algolia: undefined,
+  localSearch: {"path":"/blog/search.json","preload":true,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":300,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '网络编程（八）libpcap和libnet',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/blog/css/custom.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/blog/img/background.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/blog/img/IMG_20250630_143236.png" onerror="this.onerror=null;this.src='/blog/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/blog/archives/"><div class="headline">文章</div><div class="length-num">49</div></a><a href="/blog/tags/"><div class="headline">标签</div><div class="length-num">41</div></a><a href="/blog/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/blog/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/blog/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/blog/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/blog/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/blog/link/"><i class="fa-fw fas fa-link"></i><span> 链接</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/blog/img/046.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/blog/"><span class="site-name">QinmoM's Blog</span></a><a class="nav-page-title" href="/blog/"><span class="site-name">网络编程（八）libpcap和libnet</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/blog/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/blog/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/blog/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/blog/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/blog/link/"><i class="fa-fw fas fa-link"></i><span> 链接</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">网络编程（八）libpcap和libnet</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-03-19T12:21:08.000Z" title="发表于 2026-03-19 20:21:08">2026-03-19</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-01T08:06:31.012Z" title="更新于 2026-12-01 16:06:31">2026-12-01</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/blog/categories/%E7%BD%91%E7%BB%9C/">网络</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1551</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>7 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="与原始套接字相比"><a href="#与原始套接字相比" class="headerlink" title="与原始套接字相比"></a>与原始套接字相比</h1><ul>
+<li>原始套接字可以发送任意数据包。</li>
+<li>原始套接字需要手动组包、协议头、校验和等。</li>
+</ul>
+<h1 id="libcap"><a href="#libcap" class="headerlink" title="libcap"></a>libcap</h1><blockquote>
+<p>linux安装：sudo apt install libpcap-dev<br>编译时加：-lpcap</p>
+</blockquote>
+<ul>
+<li>网络数据捕获开发包。</li>
+<li><strong>平台独立</strong>，功能强大。</li>
+<li>是一套高层编程的接口集合，非常广泛，几乎设计到数据包捕获的功能都用它（wireshark）。</li>
+<li>开发语言为c，但有其他语言的开发包，如python的pycap。</li>
+</ul>
+<h2 id="主要作用"><a href="#主要作用" class="headerlink" title="主要作用"></a>主要作用</h2><ul>
+<li>捕获数据。</li>
+<li>过滤数据。</li>
+<li>分析数据包。</li>
+<li>存储数据包。</li>
+</ul>
+<h2 id="基本步骤"><a href="#基本步骤" class="headerlink" title="基本步骤"></a>基本步骤</h2><ol>
+<li>打开网络设备</li>
+<li>设置过滤规则</li>
+<li>捕获数据</li>
+<li>关闭网络设备</li>
+</ol>
+<h2 id="与recvfrom的区别"><a href="#与recvfrom的区别" class="headerlink" title="与recvfrom的区别"></a>与recvfrom的区别</h2><ul>
+<li>recvfrom 接收全部网卡，易于移植。</li>
+<li>libcap 区分不同网卡，易于区分。</li>
+</ul>
+<h2 id="相关函数"><a href="#相关函数" class="headerlink" title="相关函数"></a>相关函数</h2><h3 id="获得设备名（旧版）"><a href="#获得设备名（旧版）" class="headerlink" title="获得设备名（旧版）"></a>获得设备名（旧版）</h3><ul>
+<li>查找一个可用的网络设备名。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;pcap/pcap.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">char</span> *<span class="title function_">pcap_lookupdev</span><span class="params">(<span class="type">char</span> *errbuf)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    errbuf : 存放错误信息</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 设备指针名</span></span><br><span class="line"><span class="comment">    失败 : NULL</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="查看网络信息"><a href="#查看网络信息" class="headerlink" title="查看网络信息"></a>查看网络信息</h3><ul>
+<li>创建用于捕获数据包的 pcap 句柄。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;pcap/pcap.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">pcap_lookupnet</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *device, bpf_u_int32 *netp, bpf_u_int32 *maskp, <span class="type">char</span> *errbuf)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    device : 设备名</span></span><br><span class="line"><span class="comment">    netp : 存放网络号的指针</span></span><br><span class="line"><span class="comment">    maskp : 存放掩码的指针</span></span><br><span class="line"><span class="comment">    errbuf : 如果失败，会填充错误信息</span></span><br><span class="line"><span class="comment">返回值</span></span><br><span class="line"><span class="comment">    成功 : 0</span></span><br><span class="line"><span class="comment">    失败 : PCAP_ERROR / -1</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="创建"><a href="#创建" class="headerlink" title="创建"></a>创建</h3><ul>
+<li>创建用于捕获数据包的 pcap 句柄。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;pcap/pcap.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">pcap_t</span> *<span class="title function_">pcap_open_live</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *device, <span class="type">int</span> snaplen, <span class="type">int</span> promisc, <span class="type">int</span> to_ms, <span class="type">char</span> *errbuf)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    device : 设备名</span></span><br><span class="line"><span class="comment">    snaplen : 捕获数据包长度</span></span><br><span class="line"><span class="comment">    promisc : 0表示非混杂模式，其他为混杂模式</span></span><br><span class="line"><span class="comment">    to_ms : 等待时间</span></span><br><span class="line"><span class="comment">    errbuf : 如果失败，会填充错误信息</span></span><br><span class="line"><span class="comment">返回值</span></span><br><span class="line"><span class="comment">    成功 : 句柄</span></span><br><span class="line"><span class="comment">    失败 : NULL</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="捕获"><a href="#捕获" class="headerlink" title="捕获"></a>捕获</h3><ul>
+<li>获取一个数据包。</li>
+<li>无法判断是否发送错误。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;pcap/pcap.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">pcap_pkthdr</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">timeval</span> <span class="title">ts</span>;</span>  <span class="comment">/* time stamp */</span></span><br><span class="line">    bpf_u_int32 caplen; <span class="comment">/* length of portion present */</span></span><br><span class="line">    bpf_u_int32 len;    <span class="comment">/* length of this packet (off wire) */</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="type">const</span> u_char *<span class="title function_">pcap_next</span><span class="params">(<span class="type">pcap_t</span> *p, <span class="keyword">struct</span> pcap_pkthdr *h)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    p : 句柄指针</span></span><br><span class="line"><span class="comment">    h : 数据包头</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 帧数据的起始地址</span></span><br><span class="line"><span class="comment">    失败 : NULL</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="关闭"><a href="#关闭" class="headerlink" title="关闭"></a>关闭</h3><ul>
+<li>关闭句柄</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;pcap/pcap.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">pcap_close</span><span class="params">(<span class="type">pcap_t</span> *p)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">p : 句柄指针</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="循环接收"><a href="#循环接收" class="headerlink" title="循环接收"></a>循环接收</h3><ul>
+<li>循环捕获网络数据包，直到错误或满足条件。</li>
+<li>每次捕获到一个数据包就调用回调函数。</li>
+<li>如果要设置过滤规则，需要将放到 loop 放到其后。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;pcap/pcap.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">typedef</span> <span class="title function_">void</span> <span class="params">(*pcap_handler)</span><span class="params">(u_char *, <span class="type">const</span> <span class="keyword">struct</span> pcap_pkthdr *, <span class="type">const</span> u_char *)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">u_char : 用户数据</span></span><br><span class="line"><span class="comment">const u_char : 网络数据</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">pcap_loop</span><span class="params">(<span class="type">pcap_t</span> *p, <span class="type">int</span> cnt, pcap_handler callback, u_char *user)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    p : 句柄</span></span><br><span class="line"><span class="comment">    cnt : 捕获数据包的个数，-1表示一直捕获</span></span><br><span class="line"><span class="comment">    callback : 要执行的回调函数</span></span><br><span class="line"><span class="comment">    user : 给回调函数的参数</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 0</span></span><br><span class="line"><span class="comment">    失败 : 负数</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="过滤规则"><a href="#过滤规则" class="headerlink" title="过滤规则"></a>过滤规则</h3><h4 id="规则"><a href="#规则" class="headerlink" title="规则"></a>规则</h4><ul>
+<li>具体可查看 man 手册第7章：man 7 pcap-filter</li>
+<li>and 表示与，or 表示或。</li>
+<li>ether src &#x2F; dst &#x2F; host … 源&#x2F;目的&#x2F;源和目的 的 mac</li>
+<li>[src &#x2F; dst] host … 源&#x2F;目的&#x2F;不填则为源或目的 ip</li>
+<li>ip &#x2F; tcp &#x2F; udp &#x2F; http &#x2F; icmp &#x2F; tftp … ip &#x2F; tcp … 协议的</li>
+<li>[src &#x2F; dst] port … 端口</li>
+</ul>
+<h4 id="编译规则"><a href="#编译规则" class="headerlink" title="编译规则"></a>编译规则</h4><ul>
+<li>将设置翻译为 pcap 可以识别的指令，即编译BPF过滤规则。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;pcap/pcap.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">pcap_compile</span><span class="params">(<span class="type">pcap_t</span> *p, <span class="keyword">struct</span> bpf_program *fp, <span class="type">const</span> <span class="type">char</span> *str, <span class="type">int</span> optimize, bpf_u_int32 netmask)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    p : 句柄</span></span><br><span class="line"><span class="comment">    program : bpf过滤规则</span></span><br><span class="line"><span class="comment">    buf : 过滤规则字符串</span></span><br><span class="line"><span class="comment">    optimize : 优化</span></span><br><span class="line"><span class="comment">    mask : 掩码</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 0</span></span><br><span class="line"><span class="comment">    失败 : -1</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="设置规则"><a href="#设置规则" class="headerlink" title="设置规则"></a>设置规则</h4><ul>
+<li>设置 pcap 可以识别的指令。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;pcap/pcap.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 设置</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">pcap_setfilter</span><span class="params">(<span class="type">pcap_t</span> *p, <span class="keyword">struct</span> bpf_program *fp)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    p : 句柄</span></span><br><span class="line"><span class="comment">    fp : 要设置的指令指针</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 0</span></span><br><span class="line"><span class="comment">    失败 : 负数的错误码</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="示例"><a href="#示例" class="headerlink" title="示例"></a>示例</h4><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">bpf_program</span> <span class="title">bpf</span>;</span></span><br><span class="line">pcap_compile(pcapHandle, &amp;bpf, <span class="string">&quot;udp and src 192.168.0.2 and port 30&quot;</span>, <span class="number">0</span>, <span class="number">0xffffff00</span>);</span><br><span class="line">pcap_setfilter(pcapHandle, &amp;bpf);</span><br></pre></td></tr></table></figure>
+
+<h1 id="libnet"><a href="#libnet" class="headerlink" title="libnet"></a>libnet</h1><blockquote>
+<p>linux安装：sudo apt install libnet-dev<br>编译时加：-lnet</p>
+</blockquote>
+<ul>
+<li>构造和发送网络数据包的开发包。</li>
+</ul>
+<h2 id="主要作用-1"><a href="#主要作用-1" class="headerlink" title="主要作用"></a>主要作用</h2><ul>
+<li>内存管理</li>
+<li>地址解析</li>
+<li>包管理</li>
+</ul>
+<h2 id="基本流程"><a href="#基本流程" class="headerlink" title="基本流程"></a>基本流程</h2><ol>
+<li>数据包内存初始化。</li>
+<li>构造数据包。<br> 优先构建传输层（udp）<br> 后构建网络层（ipv4）<br> 最后构建链路层（mac）</li>
+<li>发送数据包。</li>
+<li>释放资源。</li>
+</ol>
+<h2 id="相关函数dd"><a href="#相关函数dd" class="headerlink" title="相关函数dd"></a>相关函数dd</h2><h3 id="创建-1"><a href="#创建-1" class="headerlink" title="创建"></a>创建</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;libnet.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">libnet_t</span> *<span class="title function_">libnet_init</span><span class="params">(<span class="type">int</span> injection_type, <span class="type">const</span> <span class="type">char</span> *device, <span class="type">char</span> *err_buf)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    injection_type : 构造的类型</span></span><br><span class="line"><span class="comment">        LIBNET_LINK LIBNET_LINK_ADV</span></span><br><span class="line"><span class="comment">        LIBNET_RAW4 LIBNET_RAW4_ADV</span></span><br><span class="line"><span class="comment">        LIBNET_RAW6 LIBNET_RAW6_ADV</span></span><br><span class="line"><span class="comment">    其中：</span></span><br><span class="line"><span class="comment">        LINK 表示链路层</span></span><br><span class="line"><span class="comment">        RAW4/6 表示IPv4/6</span></span><br><span class="line"><span class="comment">        ADV 表示高级功能</span></span><br><span class="line"><span class="comment">    device : 网络接口，如mac地址或ip地址，NULL表示自动查询</span></span><br><span class="line"><span class="comment">    err_buf : 返回错误信息</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 句柄</span></span><br><span class="line"><span class="comment">    失败 : NULL</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="关闭-1"><a href="#关闭-1" class="headerlink" title="关闭"></a>关闭</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;libnet.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">libnet_destroy</span><span class="params">(<span class="type">libnet_t</span> *l)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    l : 句柄</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="构建udp报文"><a href="#构建udp报文" class="headerlink" title="构建udp报文"></a>构建udp报文</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;libnet.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">libnet_ptag_t</span> <span class="title function_">libnet_build_udp</span><span class="params">(</span></span><br><span class="line"><span class="params">    <span class="type">uint16_t</span> sp, <span class="type">uint16_t</span> dp, <span class="type">uint16_t</span> len, <span class="type">uint16_t</span> sum,</span></span><br><span class="line"><span class="params">    <span class="type">const</span> <span class="type">uint8_t</span>* payload, <span class="type">uint32_t</span> payload_s, <span class="type">libnet_t</span> *l, <span class="type">libnet_ptag_t</span> ptag)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    sp : 源端口</span></span><br><span class="line"><span class="comment">    dp : 目的端口</span></span><br><span class="line"><span class="comment">    len : udp包总长度</span></span><br><span class="line"><span class="comment">    sum : 校验和，设为0时自动填充</span></span><br><span class="line"><span class="comment">    payload : 负载，即要发送的数据缓冲区</span></span><br><span class="line"><span class="comment">    payload_s : 负载长度，缓冲区长度</span></span><br><span class="line"><span class="comment">    l : libnet句柄</span></span><br><span class="line"><span class="comment">    ptag : 协议标记，标识此udp块的索引</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 协议标记，传0时返回的得到的索引</span></span><br><span class="line"><span class="comment">    失败 : -1</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="构建ipv4报文"><a href="#构建ipv4报文" class="headerlink" title="构建ipv4报文"></a>构建ipv4报文</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;libnet.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">libnet_ptag_t</span> <span class="title function_">libnet_build_ipv4</span><span class="params">(<span class="type">uint16_t</span> ip_len, <span class="type">uint8_t</span> tos, <span class="type">uint16_t</span> id, <span class="type">uint16_t</span> frag, <span class="type">uint8_t</span> ttl, <span class="type">uint8_t</span> prot, <span class="type">uint16_t</span> sum, <span class="type">uint32_t</span> src, <span class="type">uint32_t</span> dst, <span class="type">const</span> <span class="type">uint8_t</span>* payload, <span class="type">uint32_t</span> payload_s, <span class="type">libnet_t</span> *l, <span class="type">libnet_ptag_t</span> ptag)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    ip_len : ip包总长度</span></span><br><span class="line"><span class="comment">    tos : 服务类型</span></span><br><span class="line"><span class="comment">    id : ip标识</span></span><br><span class="line"><span class="comment">    flag : 片偏移</span></span><br><span class="line"><span class="comment">    ttl : 生存时间</span></span><br><span class="line"><span class="comment">    prot : 上层协议</span></span><br><span class="line"><span class="comment">    sum : 校验和</span></span><br><span class="line"><span class="comment">    src : 源ip</span></span><br><span class="line"><span class="comment">    dst : 目的ip</span></span><br><span class="line"><span class="comment">    payload : 负载，设置udp协议后，此项可设置NULL</span></span><br><span class="line"><span class="comment">    payload_s : 负载长度</span></span><br><span class="line"><span class="comment">    l : libnet句柄</span></span><br><span class="line"><span class="comment">    ptag : 协议标记</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 协议标记</span></span><br><span class="line"><span class="comment">    失败 : -1</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="构建mac报文"><a href="#构建mac报文" class="headerlink" title="构建mac报文"></a>构建mac报文</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;libnet.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">libnet_ptag_t</span> <span class="title function_">libnet_build_ethernet</span><span class="params">(<span class="type">const</span> <span class="type">uint8_t</span> *dst, <span class="type">const</span> <span class="type">uint8_t</span> *src, <span class="type">uint16_t</span> type, <span class="type">const</span> <span class="type">uint8_t</span>* payload, <span class="type">uint32_t</span> payload_s, <span class="type">libnet_t</span> *l, <span class="type">libnet_ptag_t</span> ptag)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    dst : 目的mac</span></span><br><span class="line"><span class="comment">    src : 源mac</span></span><br><span class="line"><span class="comment">    type : 上层协议类型</span></span><br><span class="line"><span class="comment">    payload : 负载</span></span><br><span class="line"><span class="comment">    payload_s : 负载长度</span></span><br><span class="line"><span class="comment">    l : libnet句柄</span></span><br><span class="line"><span class="comment">    ptah : 协议标记</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 协议标记</span></span><br><span class="line"><span class="comment">    失败 : -1</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="发送"><a href="#发送" class="headerlink" title="发送"></a>发送</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;libnet.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">libnet_write</span><span class="params">(<span class="type">libnet_t</span> *l)</span>;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">参数：</span></span><br><span class="line"><span class="comment">    l : libnet句柄</span></span><br><span class="line"><span class="comment">返回值：</span></span><br><span class="line"><span class="comment">    成功 : 写入字节数</span></span><br><span class="line"><span class="comment">    失败 : -1</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://qinmom.github.io/blog">qinmoM</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://qinmom.github.io/blog/2026/03/19/netLibpcapAndLibnet/">https://qinmom.github.io/blog/2026/03/19/netLibpcapAndLibnet/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://qinmom.github.io/blog" target="_blank">QinmoM's Blog</a>！</span></div><div class="post-copyright__cover"><span class="post-copyright-meta"><i class="fas fa-image fa-fw"></i>封面链接：</span><span class="post-copyright-info"><a href="https://www.pixiv.net/artworks/124515726" target="_blank" rel="noopener noreferrer">点击跳转</a></span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/blog/tags/Linux/">Linux</a><a class="post-meta__tags" href="/blog/tags/%E7%BD%91%E7%BB%9C/">网络</a></div><div class="post-share"><div class="social-share" data-image="/blog/img/046.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/blog/2026/03/03/netTransportLayerProtocols/" title="网络编程（四）传输层协议"><img class="cover" src="/blog/img/042.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-03</div><div class="info-item-2">网络编程（四）传输层协议</div></div><div class="info-2"><div class="info-item-1"> B站：满目星河x、嵌入式-  传输方式类型 单播，都支持 多播，ipv4可选，ipv6支持 广播，ipv4支持，ipv6不支持 任播，ipv4支持但不广使用，ipv6支持  广播 注：广播千万不要 while 1 循环，由于广播地址自己也会收到，所以在网络层广播会直接返回，不经过链路层，导致即使拔掉网线也会一直发送。  特点 同一子网所有主机都必须处理 受限于局域网 音视频等高速率运作会带来较大负担  地址 定向广播地址：主机id全1，如xxx.xxx.xxx.255&#x2F;24 …路由器通常不转发该地址。 受限广播地址：255.255.255.255路由器从不转发该地址  多播 对同一分组发送消息。 分组表示为 特殊ip。  原理 基于mac设备不完备硬件过滤，后再基于ip的完备软件过滤。 每个主机只能将自己加入多播组。  特点 多播地址标识一组接口 可用于广域网 ipv4中，多播可选  地址 ipv4的D类地址为多播地址，如：224.0.0.1 … mac地址前25位（mac前一半加一bit）固定为：01 00 5e + 0(1bit) 后23位为D类ip的后23位（省...</div></div></div></a><a class="pagination-related" href="/blog/2026/01/26/netMacAndIp/" title="网络编程（二）mac地址与ip地址"><img class="cover" src="/blog/img/040.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-01-26</div><div class="info-item-2">网络编程（二）mac地址与ip地址</div></div><div class="info-2"><div class="info-item-1"> b站：满目星河x   传输信息时，信息先通过ip地址地位网络目标，再通过mac地址定义局域网下的主机，再由不同端口传输给不同应用。  mac地址 表示网卡的id，理论全球唯一。 一般用来表示主机的id，物理地址，不会变动。 由12位16进制构成，共48bit。  ip地址 标识主机的id，此id为虚拟id，会改变。 子网掩码用于标识主机和子网，必须前面全是1，后面全是0。  ipv4 32位bit构成（4字节）。 因其位数限制，通常作为局域网ip。 一个ip分为子网id和主机id，并且需要配合 子网掩码netmask 看，其中网段地址为 子网id 后续全0，广播地址为 子网id 后续全1：示例：  ip：              10.    1.    1.    2  子网掩码：  255.255.255.    0其中连续1覆盖的位为子网id：10.1.1连续的0覆盖的为主机id：2网段地址：10.1.1.0广播地址：10.1.1.255注： 由于 0 和 255 已经是 网段  和 广播地址 ，所以 主机id 不能为 0 或 255。 此 id 也可写为 10.1.1...</div></div></div></a><a class="pagination-related" href="/blog/2026/03/12/netRawSocket/" title="网络编程（七）原始套接字"><img class="cover" src="/blog/img/045.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-12</div><div class="info-item-2">网络编程（七）原始套接字</div></div><div class="info-2"><div class="info-item-1">数据包 链路层会记录报文的类型：ARP : 0x0806IP : 0x0800RARP : 0x0835 ^74fb7e IP存放报文类型：ICMP : 1TCP : 6UDP : 17IGMP : 2 ^323ca4  UDP封包格式 16位原端口号 16位目标端口号 16位数据长度 16位校验和 数据  IP封包格式 4位版本号 4位首部长度，记录有多少个 4字节（装字节数会放不下） 8位服务类型 16位总长度 16位 + 3位标识 13位片偏移 8位生存时间 8位协议类型（[[#^323ca4]]） 16位头部校验和 32位原IP地址 32位目的IP地址 32位选项 数据  以太网头部 lan中： 6字节目的mac 6字节原mac 2字节类型（[[#^74fb7e]]） 46~1500 字节数据 &#x2F; 28位 ARP 或 RARP 4字节CRC    TCP头部     [{"url":"/blog/img/img006.png","alt":"img","title":""}]     ICMP头部 8位类型 + 8位代码（0 + 0：回显应答，8 + 0：回显请...</div></div></div></a><a class="pagination-related" href="/blog/2026/03/08/netTcpConcurrentServer/" title="网络编程（六）简易TCP并发服务器"><img class="cover" src="/blog/img/044.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-08</div><div class="info-item-2">网络编程（六）简易TCP并发服务器</div></div><div class="info-2"><div class="info-item-1"> B站：嵌入式-  概念echo 客户端给服务器发什么，服务器就给客户端发什么。  http 客户端向服务器发送请求（单个html文件），服务器分离出一个线程，读取html文件，成功就发送200报文，失败发送404报文，给客户端发送后直接关闭线程。  端口复用 允许让多个程序绑定一个端口。  1234567#include &lt;sys/socket.h&gt;// 原型int setsockopt(int sockfd, int level, int optname, const void optval[.optlen], socklen_t optlen);// 使用int opt = 1;setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, &amp;opt, sizeof(opt));  echo服务器多进程步骤 主进程创建 监听套接字 ，并绑定自己。 主进程 accept 之后 fork 一个子进程。 主进程 客户端套接字 关闭；子进程 监听套接字 关闭。  优化 四次挥手时，如果服务器在第三次挥手之前就强制退出，则不会给客户端发送...</div></div></div></a><a class="pagination-related" href="/blog/2025/12/01/netConceptAndLayering/" title="网络编程（一）概念与分层"><img class="cover" src="/blog/img/039.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-12-01</div><div class="info-item-2">网络编程（一）概念与分层</div></div><div class="info-2"><div class="info-item-1">概念网络节点路由器、交换机等。 路由网络通信路径。 分组交换概述 传输信息时，会将信息分成小块传输。（因为有最大传输限制MTU，默认1500字节） 分组和重组都发生在物理主机上。 一个分组系统中，每个组是定长的。 首部：每个分组都有一个首部，存储地址信息，分组的位置信息等。  交换方式—存储转发 存储：节点收到分组时，先存储下来。 转发：检查其首部，按照首部的目的地址，找到合适的节点转发出去。  TCP&#x2F;IP协议族TCP&#x2F;IP协议族是众多网络协议的统称。 七层模型 OSI 物理层：定义物理设备标准，如网线接口类型，光纤类型。主要作用是传输比特数据，及0和1。 数据链路层：收发数据。（mac地址） 网络层：两主机间提供路径选择，及ip。 传输层：port层，区分数据发送到哪个进程。 会话层：建立连接。 表示层：解码。 应用层：程序。  四层模型 tcp&#x2F;ip 链路层：mac到mac。ARP地址解析协议（ip转mac）、RARP反向地址解析协议（mac找ip） 网络层：主机到主机。ICMP因特网控制报文协议、IP因特网互联协议、IGMP因特网组管理协议 ...</div></div></div></a><a class="pagination-related" href="/blog/2026/03/03/netApplicationLayerProtocols/" title="网络编程（五）应用层协议"><img class="cover" src="/blog/img/043.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-03</div><div class="info-item-2">网络编程（五）应用层协议</div></div><div class="info-2"><div class="info-item-1"> B站：嵌入式-  tftp 简单文件传输协议 基于udp协议实现；不进行用户有效性认证。  传输模式 octet，二进制 netascll，文本模式  通信原理 读写请求：2 byte 操作码(1读&#x2F;2写) + n byte 文件名 + 1 byte ‘\0’ + n byte 模式(二进制&#x2F;文本) + 1 byte ‘\0’ + n byte 选项1 + 1 byte ‘\0’ + n byte 值1 + 1 byte ‘\0’ + … + n byte 选项n + 1 byte ‘\0’ + n byte 值n + 1 byte ‘\0’ 数据包：2 byte 操作码(3) + 2 byte 块编号 + &lt;&#x3D;512 byte 数据 ACK包：2 byte 操作码(4) + 2 byte 块编号 错误：2 byte 操作码(5) + 2 byte 差错码 + n byte 差错信息 + 1 byte ‘\0’ OACK：2 byte 操作码(6) + n byte 选项1 + 1 byte ‘\0’ + n byte 值1 + 1 byte...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/blog/img/IMG_20250630_143236.png" onerror="this.onerror=null;this.src='/blog/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">qinmoM</div><div class="author-info-description">数据结构/C++/Linux/net/other</div><div class="site-data"><a href="/blog/archives/"><div class="headline">文章</div><div class="length-num">49</div></a><a href="/blog/tags/"><div class="headline">标签</div><div class="length-num">41</div></a><a href="/blog/categories/"><div class="headline">分类</div><div class="length-num">6</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/qinmoM"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到我的技术博客！<br>目前专注于 c++ / Linux / 网络 / 项目实践<br>email - qinmo666@outlook.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%8E%E5%8E%9F%E5%A7%8B%E5%A5%97%E6%8E%A5%E5%AD%97%E7%9B%B8%E6%AF%94"><span class="toc-number">1.</span> <span class="toc-text">与原始套接字相比</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#libcap"><span class="toc-number">2.</span> <span class="toc-text">libcap</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E4%BD%9C%E7%94%A8"><span class="toc-number">2.1.</span> <span class="toc-text">主要作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E6%AD%A5%E9%AA%A4"><span class="toc-number">2.2.</span> <span class="toc-text">基本步骤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8Erecvfrom%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-number">2.3.</span> <span class="toc-text">与recvfrom的区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0"><span class="toc-number">2.4.</span> <span class="toc-text">相关函数</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8E%B7%E5%BE%97%E8%AE%BE%E5%A4%87%E5%90%8D%EF%BC%88%E6%97%A7%E7%89%88%EF%BC%89"><span class="toc-number">2.4.1.</span> <span class="toc-text">获得设备名（旧版）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E7%BD%91%E7%BB%9C%E4%BF%A1%E6%81%AF"><span class="toc-number">2.4.2.</span> <span class="toc-text">查看网络信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA"><span class="toc-number">2.4.3.</span> <span class="toc-text">创建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8D%95%E8%8E%B7"><span class="toc-number">2.4.4.</span> <span class="toc-text">捕获</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%97%AD"><span class="toc-number">2.4.5.</span> <span class="toc-text">关闭</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AA%E7%8E%AF%E6%8E%A5%E6%94%B6"><span class="toc-number">2.4.6.</span> <span class="toc-text">循环接收</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%87%E6%BB%A4%E8%A7%84%E5%88%99"><span class="toc-number">2.4.7.</span> <span class="toc-text">过滤规则</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%84%E5%88%99"><span class="toc-number">2.4.7.1.</span> <span class="toc-text">规则</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E8%A7%84%E5%88%99"><span class="toc-number">2.4.7.2.</span> <span class="toc-text">编译规则</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E8%A7%84%E5%88%99"><span class="toc-number">2.4.7.3.</span> <span class="toc-text">设置规则</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B"><span class="toc-number">2.4.7.4.</span> <span class="toc-text">示例</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#libnet"><span class="toc-number">3.</span> <span class="toc-text">libnet</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E4%BD%9C%E7%94%A8-1"><span class="toc-number">3.1.</span> <span class="toc-text">主要作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E6%B5%81%E7%A8%8B"><span class="toc-number">3.2.</span> <span class="toc-text">基本流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0dd"><span class="toc-number">3.3.</span> <span class="toc-text">相关函数dd</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA-1"><span class="toc-number">3.3.1.</span> <span class="toc-text">创建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%97%AD-1"><span class="toc-number">3.3.2.</span> <span class="toc-text">关闭</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BAudp%E6%8A%A5%E6%96%87"><span class="toc-number">3.3.3.</span> <span class="toc-text">构建udp报文</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BAipv4%E6%8A%A5%E6%96%87"><span class="toc-number">3.3.4.</span> <span class="toc-text">构建ipv4报文</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BAmac%E6%8A%A5%E6%96%87"><span class="toc-number">3.3.5.</span> <span class="toc-text">构建mac报文</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%91%E9%80%81"><span class="toc-number">3.3.6.</span> <span class="toc-text">发送</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/19/netLibpcapAndLibnet/" title="网络编程（八）libpcap和libnet"><img src="/blog/img/046.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（八）libpcap和libnet"/></a><div class="content"><a class="title" href="/blog/2026/03/19/netLibpcapAndLibnet/" title="网络编程（八）libpcap和libnet">网络编程（八）libpcap和libnet</a><time datetime="2026-12-01T08:06:31.012Z" title="更新于 2026-12-01 16:06:31">2026-12-01</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/12/netRawSocket/" title="网络编程（七）原始套接字"><img src="/blog/img/045.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（七）原始套接字"/></a><div class="content"><a class="title" href="/blog/2026/03/12/netRawSocket/" title="网络编程（七）原始套接字">网络编程（七）原始套接字</a><time datetime="2026-11-28T15:57:25.219Z" title="更新于 2026-11-28 23:57:25">2026-11-28</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/08/netTcpConcurrentServer/" title="网络编程（六）简易TCP并发服务器"><img src="/blog/img/044.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（六）简易TCP并发服务器"/></a><div class="content"><a class="title" href="/blog/2026/03/08/netTcpConcurrentServer/" title="网络编程（六）简易TCP并发服务器">网络编程（六）简易TCP并发服务器</a><time datetime="2026-11-28T15:38:43.465Z" title="更新于 2026-11-28 23:38:43">2026-11-28</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/03/netApplicationLayerProtocols/" title="网络编程（五）应用层协议"><img src="/blog/img/043.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（五）应用层协议"/></a><div class="content"><a class="title" href="/blog/2026/03/03/netApplicationLayerProtocols/" title="网络编程（五）应用层协议">网络编程（五）应用层协议</a><time datetime="2026-11-23T08:57:55.344Z" title="更新于 2026-11-23 16:57:55">2026-11-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/blog/2026/03/03/netTransportLayerProtocols/" title="网络编程（四）传输层协议"><img src="/blog/img/042.jpg" onerror="this.onerror=null;this.src='/blog/img/404.jpg'" alt="网络编程（四）传输层协议"/></a><div class="content"><a class="title" href="/blog/2026/03/03/netTransportLayerProtocols/" title="网络编程（四）传输层协议">网络编程（四）传输层协议</a><time datetime="2026-11-23T08:50:29.443Z" title="更新于 2026-11-23 16:50:29">2026-11-23</time></div></div></div></div></div></div></main><footer id="footer" style="background: transparent;"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By qinmoM</span></div><div class="footer_custom_text"><span>本网站所有功能仅用于个人技术学习与交流，非商业用途；<br>素材、源码仅供参考，若涉及侵权请联系作者删除</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/blog/js/utils.js?v=5.7.2"></script><script src="/blog/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem',
+            'ui/lazy'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          lazyMargin: '200px',
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  if (window.pjax) loadMathjax()
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMathjax)
+  else loadMathjax()
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/blog/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>
